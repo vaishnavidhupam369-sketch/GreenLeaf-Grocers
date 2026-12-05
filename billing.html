@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block content %}
+<h1>New bill</h1>
+<div class="card"><form method="post" id="f"><div id="rows"></div>
+<div class="row"><button type="button" class="alt" onclick="addRow()">+ Add item</button></div>
+<div class="row"><label>Discount %</label><input name="discount" type="number" min="0" max="100" step="0.5" value="0" id="disc" style="width:90px" oninput="calc()"></div>
+<h2>Total: ₹<span id="total">0.00</span></h2><button>Create bill</button></form></div>
+<template id="tpl"><div class="row"><select name="product_id" onchange="calc()"><option value="">Select product…</option>
+{% for p in products %}<option value="{{ p.product_id }}" data-price="{{ p.unit_price }}" data-stock="{{ p.stock_qty }}">{{ p.name }} — ₹{{ '%.2f'|format(p.unit_price) }} ({{ p.stock_qty }} left)</option>{% endfor %}</select>
+<input name="quantity" type="number" min="1" value="1" style="width:80px" oninput="calc()"><button type="button" class="danger" onclick="this.parentNode.remove();calc()">✕</button></div></template>
+<script>
+function addRow(){document.getElementById('rows').appendChild(document.getElementById('tpl').content.cloneNode(true));}
+function calc(){let t=0;document.querySelectorAll('#rows .row').forEach(r=>{const o=r.querySelector('select').selectedOptions[0];const q=+r.querySelector('input').value||0;if(o&&o.dataset.price)t+=o.dataset.price*q;});
+t*=1-(+document.getElementById('disc').value||0)/100;document.getElementById('total').textContent=t.toFixed(2);}
+addRow();
+</script>{% endblock %}

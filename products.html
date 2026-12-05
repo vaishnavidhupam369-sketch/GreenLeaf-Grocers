@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Products</h1>
+<div class="card"><form class="row" method="get"><input name="q" value="{{ q }}" placeholder="Search name or category">
+<select name="category"><option value="">All categories</option>{% for c in categories %}<option {{ 'selected' if c == cat }}>{{ c }}</option>{% endfor %}</select>
+<button>Filter</button><a class="btn alt" href="{{ url_for('main.products') }}">Reset</a>
+<a class="btn" href="{{ url_for('main.product_form') }}">+ Add product</a>
+<a class="btn alt" href="{{ url_for('main.product_export') }}">Export CSV</a></form>
+<form class="row" method="post" action="{{ url_for('main.product_import') }}" enctype="multipart/form-data">
+<input type="file" name="file" accept=".csv"><button class="alt">Import CSV</button></form></div>
+<div class="scroll"><table><tr><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th class="num">Reorder</th><th>Expiry</th><th>Supplier</th><th></th></tr>
+{% for p in products %}<tr><td>{{ p.name }}</td><td>{{ p.category }}</td><td class="num">₹{{ '%.2f'|format(p.unit_price) }}</td>
+<td class="num {{ 'warn' if p.stock_qty <= p.reorder_level }}">{{ p.stock_qty }}</td><td class="num">{{ p.reorder_level }}</td>
+<td class="{{ 'warn' if p.expiry_date and p.expiry_date < today }}">{{ p.expiry_date or '-' }}</td><td>{{ p.supplier or '-' }}</td>
+<td><a href="{{ url_for('main.product_form', pid=p.product_id) }}">Edit</a>
+<form method="post" action="{{ url_for('main.product_delete', pid=p.product_id) }}" style="display:inline" onsubmit="return confirm('Delete {{ p.name|e }}?')"><button class="danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="8">No products found.</td></tr>{% endfor %}</table></div>
+{% endblock %}

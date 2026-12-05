@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Welcome, {{ g.user.username }}</h1>
+{% if kpis %}
+<p>Last 30 days</p>
+<div class="kpis">
+<div class="kpi"><b>₹{{ '{:,.0f}'.format(kpis.total_revenue) }}</b><span>Total Revenue</span></div>
+<div class="kpi"><b>₹{{ '{:,.2f}'.format(kpis.avg_bill) }}</b><span>Average Bill Value ({{ kpis.bills }} bills)</span></div>
+<div class="kpi"><b>{{ kpis.stock_turnover }}</b><span>Stock Turnover (units sold ÷ units on hand)</span></div>
+<div class="kpi"><b class="{{ 'warn' if kpis.low_stock_count }}">{{ kpis.low_stock_count }}</b><span>Low-Stock Items</span></div>
+<div class="kpi"><b>{{ kpis.top_category_share }}%</b><span>Top Category: {{ kpis.top_category }}</span></div></div>
+<div class="charts"><div class="card"><h2>⚠ Low stock</h2><table><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr>
+{% for r in low %}<tr><td>{{ r.name }}</td><td class="warn">{{ r.stock_qty }}</td><td>{{ r.reorder_level }}</td></tr>{% else %}<tr><td colspan="3">All good.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>⏳ Expiring within 15 days</h2><table><tr><th>Product</th><th>Expiry</th><th>Days left</th></tr>
+{% for r in expiry %}<tr><td>{{ r.name }}</td><td>{{ r.expiry_date }}</td><td class="warn">{{ r.days_left }}</td></tr>{% else %}<tr><td colspan="3">Nothing expiring.</td></tr>{% endfor %}</table></div></div>
+{% else %}<div class="card"><p>Use the billing page to create bills.</p><a class="btn" href="{{ url_for('main.billing') }}">New bill</a></div>{% endif %}
+{% endblock %}

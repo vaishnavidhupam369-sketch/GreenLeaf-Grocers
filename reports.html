@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block content %}
+{% macro tbl(df, cols) %}<div class="scroll"><table><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for r in df.to_dict('records') %}<tr>{% for c in cols %}<td>{{ r[c] }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ cols|length }}">No data.</td></tr>{% endfor %}</table></div>{% endmacro %}
+{% macro img(b) %}{% if b %}<img alt="chart" src="data:image/png;base64,{{ b }}">{% else %}<p>No data for this range.</p>{% endif %}{% endmacro %}
+<h1>Reports</h1>
+<div class="card"><form class="row" method="get">From <input type="date" name="start" value="{{ start }}"> To <input type="date" name="end" value="{{ end }}">
+View <select name="metric"><option value="revenue" {{ 'selected' if metric=='revenue' }}>Revenue</option><option value="quantity" {{ 'selected' if metric=='quantity' }}>Quantity</option></select>
+<button>Apply</button></form>
+<div class="row noprint">Export CSV:
+{% for n in ['daily','monthly','top_products','categories','low_stock','expiry','slow_moving'] %}<a class="btn alt" href="{{ url_for('main.report_export', name=n, start=start, end=end) }}">{{ n }}</a>{% endfor %}</div></div>
+{% set k = r.kpis %}
+<div class="kpis"><div class="kpi"><b>₹{{ '{:,.0f}'.format(k.total_revenue) }}</b><span>Total Revenue</span></div>
+<div class="kpi"><b>₹{{ '{:,.2f}'.format(k.avg_bill) }}</b><span>Average Bill ({{ k.bills }} bills)</span></div>
+<div class="kpi"><b>{{ k.stock_turnover }}</b><span>Stock Turnover</span></div>
+<div class="kpi"><b>{{ k.low_stock_count }}</b><span>Low-Stock Items</span></div>
+<div class="kpi"><b>{{ k.top_category_share }}%</b><span>Top Category: {{ k.top_category }}</span></div></div>
+<div class="charts"><div class="card">{{ img(r.charts.daily) }}</div><div class="card">{{ img(r.charts.monthly) }}</div>
+<div class="card">{{ img(r.charts.top) }}</div><div class="card">{{ img(r.charts.cats) }}</div></div>
+<div class="card"><h2>Daily Sales</h2>{{ tbl(r.daily.tail(15), ['sale_date','bills','revenue','quantity']) }}</div>
+<div class="card"><h2>Monthly Sales</h2>{{ tbl(r.monthly, ['month','bills','revenue','quantity']) }}</div>
+<div class="card"><h2>Low Stock Report</h2>{{ tbl(r.low, ['name','stock_qty','reorder_level','supplier','supplier_phone']) }}</div>
+<div class="card"><h2>Expiry Report (15 days)</h2>{{ tbl(r.expiry, ['name','stock_qty','expiry_date','days_left']) }}</div>
+<div class="card"><h2>Slow-Moving (≤2 units in 30 days)</h2>{{ tbl(r.slow, ['name','category','stock_qty','units_sold']) }}</div>
+{% endblock %}
